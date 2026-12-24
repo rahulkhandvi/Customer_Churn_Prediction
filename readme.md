@@ -1,209 +1,244 @@
-# Customer Churn Prediction Using Machine Learning
 
-## Project Overview
+# Customer Churn Prediction
 
-Customer Churn Prediction is a Machine Learning project that aims to identify customers who are likely to discontinue their telecom services.
+An end-to-end Machine Learning project that predicts telecom customer churn using customer demographics, service subscriptions, contract information, and billing details.
 
-Telecom companies often lose customers due to pricing, service quality, competition, and other factors. Retaining existing customers is important for maintaining business revenue.
+The project includes data analysis, feature engineering, model comparison, hyperparameter tuning, threshold optimization, and an interactive Streamlit application.
 
-This project analyzes historical customer data and uses Machine Learning techniques to identify patterns associated with customer churn and predict whether a customer is likely to leave.
+## Project Objective
 
-## Problem Statement
-
-The objective of this project is to develop a Machine Learning-based system that analyzes customer information, identifies churn-related patterns, and predicts whether a customer will continue using a telecom service or discontinue it.
-
-The system can help businesses identify potentially at-risk customers and take suitable customer retention actions.
+The objective is to identify customers who are likely to discontinue telecom services and provide actionable customer retention suggestions.
 
 ## Dataset
 
-This project uses the IBM Telco Customer Churn dataset.
+IBM Telco Customer Churn Dataset
 
-- Total Records: 7,043 customers
-- Total Columns: 21
-- Target Variable: `Churn`
-- Problem Type: Binary Classification
+- Total customers: 7,043
+- Original columns: 21
+- Input features: 19
+- Target variable: Churn
+- Training samples: 5,634
+- Testing samples: 1,409
+- Train-test split: 80:20
 
-The dataset contains information about:
+Dataset source:
+https://www.kaggle.com/datasets/blastchar/telco-customer-churn
 
-- Customer demographics
-- Customer tenure
-- Internet and phone services
-- Contract information
-- Payment methods
-- Monthly and total charges
-- Customer churn status
+## Technology Stack
 
-## Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Python | Programming language |
-| Pandas | Data manipulation and analysis |
-| NumPy | Numerical operations |
-| Matplotlib | Data visualization |
-| Seaborn | Statistical visualization |
-| Scikit-learn | Machine Learning |
-| Jupyter Notebook | Development and experimentation |
-| Streamlit | Web application |
-| Joblib | Model serialization |
+- Python 3.12.10
+- Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- Scikit-learn
+- XGBoost
+- Joblib
+- Streamlit
+- Jupyter Notebook
+- Git and GitHub
 
 ## Project Workflow
 
-The project follows an end-to-end Data Science and Machine Learning workflow.
+1. Data loading and understanding
+2. Data cleaning and missing value treatment
+3. Train-test splitting
+4. Exploratory Data Analysis
+5. Feature engineering
+6. Numerical feature scaling
+7. Categorical feature encoding
+8. Machine Learning model training
+9. Stratified 5-fold cross-validation
+10. Class imbalance handling
+11. Model comparison
+12. Hyperparameter tuning
+13. Classification threshold optimization
+14. Final test evaluation
+15. Model serialization and verification
+16. Streamlit application development
 
-1. Problem Identification
-2. Dataset Collection
-3. Data Understanding
-4. Data Cleaning
-5. Train-Test Splitting
-6. Exploratory Data Analysis (EDA)
-7. Feature Engineering
-8. Data Preprocessing
-9. Model Training
-10. Model Evaluation and Optimization
-11. Model Saving
-12. Streamlit Application Development
-13. Application Testing
-14. GitHub Documentation
+## Exploratory Data Analysis
 
-## Exploratory Data Analysis (EDA)
+The analysis identified the following patterns:
 
-Exploratory Data Analysis was performed to understand customer behavior and identify patterns associated with churn.
+- Customers with shorter tenure showed higher churn rates.
+- Month-to-month contracts were associated with higher churn.
+- Customers without technical support or online security showed higher churn rates.
+- Electronic check users showed higher churn rates.
+- Customers with longer contracts showed lower churn rates.
 
-Some important findings from the training dataset:
+These findings represent statistical associations and do not establish causation.
 
-- 26.54% of customers had churned, while 73.46% remained with the company.
-- Customers who churned had an average tenure of 18.36 months.
-- Customers who stayed had an average tenure of 37.59 months.
-- Churned customers had higher average monthly charges ($74.86) compared to retained customers ($61.34).
-- Customers using month-to-month contracts showed a higher observed churn rate.
-- Customers without online security and technical support also showed higher observed churn rates.
+## Data Preprocessing
 
-These findings provide useful insights into customer behavior and help identify potentially important features for prediction.
+- Removed customerID from model inputs.
+- Converted TotalCharges into numerical values.
+- Encoded the target variable as 0 and 1.
+- Applied StandardScaler to numerical features.
+- Applied OneHotEncoder to categorical features.
+- Retained SeniorCitizen as a binary feature.
+- Combined preprocessing and model training using a Scikit-learn Pipeline.
 
-## Data Cleaning
+The original 19 input features were transformed into 45 features.
 
-The following data cleaning operations were performed:
+## Baseline Model Comparison
 
-- Converted the `TotalCharges` column from string to numerical format.
-- Identified 11 hidden missing values caused by blank entries.
-- Handled these missing values by assigning zero charges to corresponding new customers with zero tenure.
-- Checked for duplicate records and duplicate customer IDs.
-- No duplicate records or customer IDs were found.
+The following results were obtained using stratified 5-fold cross-validation on the training dataset.
 
-## Machine Learning Approach
+| Model | Accuracy | Precision | Recall | F1 Score | ROC AUC |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.8025 | 0.6538 | 0.5438 | 0.5931 | 0.8462 |
+| Balanced Logistic Regression | 0.7483 | 0.5167 | 0.8013 | 0.6281 | 0.8460 |
+| Decision Tree | 0.7425 | 0.5154 | 0.4997 | 0.5072 | 0.6651 |
+| Random Forest | 0.7725 | 0.5635 | 0.6301 | 0.5947 | 0.8220 |
+| XGBoost | 0.7691 | 0.5558 | 0.6488 | 0.5986 | 0.8251 |
 
-This project uses Supervised Learning because the historical dataset contains the actual customer churn labels.
+## Hyperparameter Tuning and Threshold Optimization
 
-The problem is Binary Classification because the model predicts one of two possible outcomes:
+| Model | Baseline F1 | Tuned F1 | Optimized F1 | Threshold |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 0.6281 | 0.6296 | 0.6371 | 0.55 |
+| Random Forest | 0.5947 | 0.6323 | 0.6329 | 0.46 |
+| XGBoost | 0.5986 | 0.6361 | 0.6385 | 0.48 |
 
-- 0 – Customer stays
-- 1 – Customer leaves
+XGBoost was selected based on its highest optimized validation F1 score among the evaluated models.
 
-Planned algorithms for model training and comparison:
+## Final Model
 
-- Logistic Regression
-- Decision Tree Classifier
-- Random Forest Classifier
-- XGBoost Classifier
+- Selected model: XGBoost
+- Classification threshold: 0.48
+- Optimized validation F1 score: 0.6385
+- Input features: 19
+- Transformed features: 45
 
-Models will be evaluated using appropriate classification metrics before selecting the final model.
+## Final Test Performance
 
-## Model Evaluation
+The final model was evaluated on 1,409 held-out test samples.
 
-The following evaluation metrics will be used:
+| Metric | Score |
+|---|---:|
+| Accuracy | 77.08% |
+| Precision | 55.03% |
+| Recall | 74.60% |
+| F1 Score | 63.34% |
+| ROC AUC | 0.8441 |
 
-- Accuracy
-- Precision
-- Recall
-- F1-Score
-- Confusion Matrix
-- ROC-AUC Score
+### Confusion Matrix
 
-Special attention will be given to Recall because identifying customers who are likely to leave is important for customer retention.
+| Actual / Predicted | No Churn | Churn |
+|---|---:|---:|
+| No Churn | 807 | 228 |
+| Churn | 95 | 279 |
 
-## Planned Application
+The model successfully identified 279 out of 374 actual churn customers in the test dataset.
 
-A Streamlit web application will allow users to enter customer information and receive:
+## Streamlit Application
 
-- Customer churn prediction
-- Predicted churn probability
-- An easy-to-understand prediction result
+The interactive application allows users to:
 
-The application will use the saved Machine Learning pipeline.
+- Enter customer demographic information.
+- Configure telecom service subscriptions.
+- Enter contract and billing details.
+- Generate customer churn risk scores.
+- View churn classification results.
+- View model performance metrics.
+- Receive rule-based customer retention suggestions.
+
+### Application Testing
+
+| Customer Profile | Churn Score | Prediction |
+|---|---:|---|
+| High-risk example | 90.83% | Churn |
+| Low-risk example | 9.79% | No Churn |
+| Default example | 29.27% | No Churn |
+
+These examples demonstrate application functionality rather than additional model accuracy.
 
 ## Project Structure
 
-```text
-Customer-Churn-Prediction/
-│
-├── data/
-│   └── WA_Fn-UseC_-Telco-Customer-Churn.csv
-│
-├── notebooks/
-│   └── customer_churn_analysis.ipynb
-│
-├── models/
-│   └── churn_model.pkl
-│
-├── app.py
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
+    Customer_Churn_Prediction/
+    |
+    |-- data/
+    |   |-- WA_Fn-UseC_-Telco-Customer-Churn.csv
+    |
+    |-- models/
+    |   |-- churn_model.pkl
+    |
+    |-- notebooks/
+    |   |-- customer_churn_analysis.ipynb
+    |
+    |-- app.py
+    |-- requirements.txt
+    |-- .gitignore
+    |-- readme.md
 
-## Current Project Status
+## Installation and Usage
 
-**Development is in progress.**
+### 1. Clone the repository
 
-Completed:
-- Environment Setup
-- Dataset Collection
-- Data Understanding
-- Data Cleaning
-- Train-Test Splitting
-- Exploratory Data Analysis
+    git clone https://github.com/rahulkhandvi/Customer_Churn_Prediction.git
 
-Upcoming:
-- Feature Engineering
-- Data Preprocessing
-- Machine Learning Model Training
-- Model Evaluation and Optimization
-- Model Saving
-- Streamlit Application
-- Application Testing
-- Final Documentation
+    cd Customer_Churn_Prediction
 
-## Learning Objectives
+### 2. Create a virtual environment
 
-Through this project, I aim to gain practical experience in:
+    python -m venv .venv
 
-- Data Cleaning and Data Analysis
-- Exploratory Data Analysis
-- Feature Engineering
-- Data Preprocessing
-- Supervised Machine Learning
-- Classification Algorithms
-- Model Evaluation
-- Model Deployment
-- Building End-to-End Machine Learning Applications
+### 3. Activate the virtual environment
+
+Windows PowerShell:
+
+    .\.venv\Scripts\Activate.ps1
+
+Linux or macOS:
+
+    source .venv/bin/activate
+
+### 4. Install dependencies
+
+    python -m pip install -r requirements.txt
+
+### 5. Run the Streamlit application
+
+    python -m streamlit run app.py
+
+Open http://localhost:8501 in your browser, or use the URL displayed in the terminal.
+
+## Model Serialization
+
+The trained model package is saved using Joblib.
+
+It includes the trained preprocessing and prediction pipeline, optimized classification threshold, feature information, and evaluation metrics.
+
+The saved model was reloaded and verified against the original model predictions.
+
+Only load serialized model files from trusted sources.
+
+## Limitations
+
+- The model is trained on a specific telecom dataset.
+- Performance may vary on customers from other telecom companies.
+- Model scores are not calibrated real-world churn probabilities.
+- Retention recommendations are rule-based suggestions rather than causal explanations.
+- Validation scores used during model and threshold selection may be optimistic.
+- Fairness and external dataset validation require further investigation.
+- The application is an educational demonstration, not a production-ready decision system.
 
 ## Future Improvements
 
-- Hyperparameter optimization
-- Improving model performance
-- Better handling of class imbalance
-- Interactive customer analytics dashboard
-- Model explainability and feature importance
+- SHAP-based model explainability
+- Probability calibration
+- Business cost-based threshold optimization
+- Batch customer prediction
+- Customer retention dashboard
+- Cloud deployment
+- Model monitoring and automated retraining
+- External validation
 
-## Author
+## Conclusion
 
-**Rahul Khandvi**
+This project demonstrates a complete Machine Learning workflow, from raw data processing to an interactive prediction application.
 
-M.Tech – Modeling and Simulation
+The optimized XGBoost model achieved a test accuracy of 77.08%, recall of 74.60%, F1 score of 63.34%, and ROC AUC of 0.8441.
 
-Interested in Data Science, Machine Learning, and Artificial Intelligence.
-
----
-
-*This project is being developed as part of my practical learning journey in Machine Learning and Data Science.*
+The application demonstrates how Machine Learning can support customer churn identification and customer retention analysis.
